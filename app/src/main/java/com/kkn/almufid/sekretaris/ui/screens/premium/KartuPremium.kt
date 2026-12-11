@@ -38,7 +38,7 @@ fun KartuPremium(modifier: Modifier = Modifier, onBerubah: () -> Unit = {}) {
         Text(
             when {
                 s == null -> "Memeriksa status…"
-                s.admin -> "Developer: premium aktif tanpa batas."
+                s.admin -> "Premium aktif tanpa batas (admin/pemilik)."
                 s.aktif -> "Aktif sampai ${fmt.format(Date(s.sampaiMillis))} (sisa ${((s.sampaiMillis - System.currentTimeMillis()) / 86_400_000L).coerceAtLeast(0)} hari)."
                 s.sampaiMillis > 0 -> "Masa aktif berakhir ${fmt.format(Date(s.sampaiMillis))}. Tukar kode baru untuk memperpanjang."
                 else -> "Belum aktif. Minta kode akses ke developer."
@@ -46,6 +46,7 @@ fun KartuPremium(modifier: Modifier = Modifier, onBerubah: () -> Unit = {}) {
             fontSize = 13.sp
         )
         Text("Fitur premium (asisten AI, scan nota dan surat, laporan otomatis, bagikan ke Telegram/WA) butuh internet dan kode dari developer.", fontSize = 11.sp, color = TeksRedup)
+        if (s?.admin != true) {
         OutlinedTextField(kode, { kode = it.uppercase(); info = "" }, label = { Text("Kode akses (KKN-XXXX-XXXX)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         if (info.isNotBlank()) Text(info, fontSize = 12.sp)
         Button(enabled = !sibuk && kode.isNotBlank(), onClick = {
@@ -59,5 +60,6 @@ fun KartuPremium(modifier: Modifier = Modifier, onBerubah: () -> Unit = {}) {
                 sibuk = false
             }
         }) { Text(if (sibuk) "Menukar…" else "Tukar kode") }
+        }
     }
 }

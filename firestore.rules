@@ -37,9 +37,15 @@ service cloud.firestore {
       return sudahLogin() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
-    // Premium aktif = admin, atau users/{uid}.premiumSampai masih di masa depan (jam server).
+    // UID pemilik app (solo): dokumen config/akun_pemilik { uid } dibuat manual di Console.
+    function adalahPemilikApp() {
+      let o = /databases/$(database)/documents/config/akun_pemilik;
+      return sudahLogin() && exists(o) && get(o).data.get('uid', '') == request.auth.uid;
+    }
+
+    // Premium aktif = admin, pemilik app, atau users/{uid}.premiumSampai masih di masa depan (jam server).
     function premiumAktif() {
-      return sudahLogin() && (adalahAdmin() || (
+      return sudahLogin() && (adalahAdmin() || adalahPemilikApp() || (
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('premiumSampai', null) != null
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.premiumSampai > request.time));
     }
@@ -151,8 +157,9 @@ service cloud.firestore {
     }
 
     // Pengaturan bersama (kunci AI). Hanya akun premium yang boleh membaca; hanya admin yang menulis.
+    // config/akun_pemilik boleh dibaca siapa saja yang login (cek UID sendiri di app).
     match /config/{dok} {
-      allow read: if premiumAktif();
+      allow read: if (dok == 'akun_pemilik' && sudahLogin()) || premiumAktif();
       allow write: if adalahAdmin();
     }
 

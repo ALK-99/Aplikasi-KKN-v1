@@ -145,6 +145,12 @@ akun developer boleh **memblokir/membuka blokir** akun lain dari dalam app:
 
 Tanpa langkah ini lobi developer tetap bisa dibuka, tapi hanya mode lihat saja.
 
+**Premium tanpa kode (hanya untuk Anda):** buat salah satu di Firestore (sekali saja):
+- `admins/{UID Anda}` — sekaligus kuasa admin + premium tanpa batas, **atau**
+- `config/akun_pemilik` dengan field `uid` = UID Firebase Anda (premium tanpa batas, tanpa harus admin).
+
+UID: Firebase Console → Authentication → klik akun → User UID. Setelah rules terbaru dipublish, buka ulang app.
+
 Akun developer punya menu sendiri (Pusat Kendali): One Eye (ringkasan, daftar
 peserta + detail, linimasa aktivitas), Pengumuman, Polling, Tugas, Kas,
 Kelola Akun (blokir, reset sandi), Moderasi Jurnal, Kotak Masuk (saran), dan

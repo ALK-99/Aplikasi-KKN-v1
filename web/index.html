@@ -1029,7 +1029,10 @@ let kunciAi = {gemini: "", or: "", model: ""}, premiumSt = null;
 async function muatPremium() {
   try {
     const d = await db.collection("users").doc(me.uid).get(), t = d.data() && d.data().premiumSampai, sampai = t && t.toMillis ? t.toMillis() : 0;
-    premiumSt = {admin: !!admin, sampai, aktif: !!admin || sampai > Date.now()};
+    let pemilik = false;
+    try { const o = await db.collection("config").doc("akun_pemilik").get(); pemilik = o.exists && o.data() && o.data().uid === me.uid; } catch (e) {}
+    const bebas = !!admin || pemilik;
+    premiumSt = {admin: bebas, sampai, aktif: bebas || sampai > Date.now()};
     kunciAi = {gemini: "", or: "", model: ""};
     if (premiumSt.aktif) { try { const c = await db.collection("config").doc("ai_premium").get(); if (c.exists) { const x = c.data(); kunciAi = {gemini: x.gemini || "", or: x.openrouter || "", model: x.model || ""}; } } catch (e) {} }
   } catch (e) { premiumSt = premiumSt || {admin: !!admin, sampai: 0, aktif: !!admin}; }

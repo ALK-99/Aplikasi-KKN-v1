@@ -54,11 +54,20 @@ class PremiumRepository(
         } catch (e: Exception) { System.currentTimeMillis() }
     }
 
+    private suspend fun tanpaKodePremium(uid: String): Boolean {
+        val admin = try { db.collection("admins").document(uid).get().await().exists() } catch (e: Exception) { false }
+        if (admin) return true
+        return try {
+            val d = db.collection("config").document("akun_pemilik").get().await()
+            d.exists() && d.getString("uid") == uid
+        } catch (e: Exception) { false }
+    }
+
     suspend fun status(): StatusPremium {
         val uid = auth.currentUser?.uid ?: return StatusPremium(false, 0L, false)
-        val admin = try { db.collection("admins").document(uid).get().await().exists() } catch (e: Exception) { false }
+        val bebas = tanpaKodePremium(uid)
         val sampai = try { db.collection("users").document(uid).get().await().getTimestamp("premiumSampai")?.toDate()?.time ?: 0L } catch (e: Exception) { 0L }
-        return StatusPremium(admin || sampai > waktuServer(), sampai, admin)
+        return StatusPremium(bebas || sampai > waktuServer(), sampai, bebas)
     }
 
     suspend fun tukar(kodeMentah: String, namaSaya: String): HasilAuth<Long> {
