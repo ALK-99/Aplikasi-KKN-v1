@@ -23,6 +23,7 @@ app/google-services.json
 # Signing rilis — simpan lokal / GitHub Secrets, jangan commit.
 *.jks
 app/keystore.properties
+app/keystore-b64.txt
 app/google-services.json
 HANDOFF.md
 desktop/node_modules/

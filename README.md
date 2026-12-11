@@ -32,7 +32,7 @@ berfungsi (akan muncul error "tidak bisa menghubungi server").
      -> mode Production.
    - Tempel isi file `firestore.rules` (di root repo ini) ke tab **Rules** Firestore
      Console, lalu **Publish**. Tanpa ini, semua akses database akan ditolak secara default.
-     **Ulangi Publish setiap kali `firestore.rules` di repo berubah** (belum ada deploy otomatis).
+     Setelah secret `FIREBASE_SERVICE_ACCOUNT` di GitHub (lihat bagian 3), perubahan `firestore.rules` di `main` otomatis di-deploy via Actions.
    - **Storage** -> Get started -> pilih lokasi yang sama dengan Firestore (untuk
      penyimpanan foto/upload per-akun ke depannya).
 5. Build ulang / jalankan aplikasi dari Android Studio seperti biasa.
@@ -54,13 +54,21 @@ Supaya APK hasil GitHub Actions (lihat bagian 3 di bawah) juga punya Firebase ak
    (Matikan VM Kali Linux dulu supaya RAM laptop cukup.)
 
 ## 3. Merilis update (tanpa Android Studio)
-1. Naikkan perubahan kode ke GitHub (commit & push).
-2. Buat tag versi baru, misalnya:
-   `git tag v1.0.1` lalu `git push origin v1.0.1`
-3. GitHub Actions otomatis build APK dan memasangnya di halaman **Releases**
-   (lihat tab Actions untuk progresnya, sekitar 5-8 menit).
-4. Buka aplikasi di HP (ada internet) -> muncul pop-up **Update tersedia** -> Unduh & Pasang.
-   Data lama TIDAK hilang.
+
+### Alur otomatis
+1. Commit & push ke `main`.
+2. Buat tag `vMAJOR.MINOR.PATCH` dan push tag, atau:
+   `powershell -File scripts/release.ps1 -Version 1.23.0 -Message "keterangan"`
+3. Actions: **Build & Release APK** (tag `v*`), **Deploy Firestore Rules** (jika rules berubah), **Cek Kompilasi** (perubahan `app/**`).
+4. Di HP → **Update tersedia** → Unduh & Pasang (data tidak hilang).
+
+### Secret GitHub Actions
+- `GOOGLE_SERVICES_JSON` — base64 `google-services.json`
+- `RELEASE_KEYSTORE_BASE64`, `RELEASE_STORE_PASSWORD` (opsional `RELEASE_KEY_ALIAS`)
+- `RILIS_TOKEN` — upload ke `ALK-99/Download-Aplikasi-KKN`
+- `FIREBASE_SERVICE_ACCOUNT` — isi penuh JSON kunci service account (Firebase Console → Service accounts → Generate new private key); untuk deploy otomatis `firestore.rules`
+
+Manual: `git tag v1.0.1` lalu `git push origin v1.0.1`.
 
 ## Catatan soal akun pengguna
 - Login memakai **NIM**, bukan email, tapi di baliknya tetap akun Firebase biasa
