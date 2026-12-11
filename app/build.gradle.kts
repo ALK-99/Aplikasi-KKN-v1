@@ -1,8 +1,20 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("com.google.devtools.ksp")
 }
+
+val keystoreProperties = Properties().apply {
+    val f = file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
+fun signingEnv(key: String): String? =
+    keystoreProperties.getProperty(key)?.takeIf { it.isNotBlank() }
+        ?: (project.findProperty(key) as String?)?.takeIf { it.isNotBlank() }
+        ?: System.getenv(key)?.takeIf { it.isNotBlank() }
 
 // google-services.json BELUM ditrack di git (lihat .gitignore) karena isinya
 // spesifik per-project Firebase dan harus didownload sendiri dari Firebase
@@ -42,17 +54,23 @@ android {
         buildConfigField("String", "GITHUB_REPO", "\"Download-Aplikasi-KKN\"")
     }
 
-    // Keystore TETAP (sekretaris-kkn.jks). Penting: Android hanya mau
-    // meng-update aplikasi jika tanda tangan APK baru sama dengan yang
-    // lama. Tanpa keystore tetap, setiap build di GitHub Actions memakai
-    // kunci acak berbeda sehingga update gagal ("aplikasi tidak
-    // terpasang / konflik paket"). Jangan hapus atau ganti file ini.
+    // Keystore tetap (sekretaris-kkn.jks di folder app/). Password & alias di
+    // app/keystore.properties (tidak di-commit) atau env CI — lihat keystore.properties.example.
+    val releaseStore = signingEnv("RELEASE_STORE_FILE")?.let { file(it) }
+        ?: file("sekretaris-kkn.jks").takeIf { it.exists() }
     signingConfigs {
         create("tetap") {
-            storeFile = file("sekretaris-kkn.jks")
-            storePassword = "sekretaris123"
-            keyAlias = "sekretaris"
-            keyPassword = "sekretaris123"
+            if (releaseStore != null) {
+                val storePass = signingEnv("RELEASE_STORE_PASSWORD")
+                    ?: error(
+                        "Password signing tidak ditemukan. Salin app/keystore.properties.example " +
+                            "ke app/keystore.properties atau set RELEASE_STORE_PASSWORD."
+                    )
+                storeFile = releaseStore
+                storePassword = storePass
+                keyAlias = signingEnv("RELEASE_KEY_ALIAS") ?: "sekretaris"
+                keyPassword = signingEnv("RELEASE_KEY_PASSWORD") ?: storePass
+            }
         }
     }
 
@@ -60,7 +78,7 @@ android {
         // Debug (dari Android Studio) juga memakai kunci yang sama, supaya
         // APK rilis dari GitHub bisa menimpa versi yang dipasang lewat kabel.
         debug {
-            signingConfig = signingConfigs.getByName("tetap")
+            if (releaseStore != null) signingConfig = signingConfigs.getByName("tetap")
         }
         release {
             signingConfig = signingConfigs.getByName("tetap")

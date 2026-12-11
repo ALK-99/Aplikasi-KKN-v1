@@ -32,6 +32,7 @@ berfungsi (akan muncul error "tidak bisa menghubungi server").
      -> mode Production.
    - Tempel isi file `firestore.rules` (di root repo ini) ke tab **Rules** Firestore
      Console, lalu **Publish**. Tanpa ini, semua akses database akan ditolak secara default.
+     **Ulangi Publish setiap kali `firestore.rules` di repo berubah** (belum ada deploy otomatis).
    - **Storage** -> Get started -> pilih lokasi yang sama dengan Firestore (untuk
      penyimpanan foto/upload per-akun ke depannya).
 5. Build ulang / jalankan aplikasi dari Android Studio seperti biasa.
@@ -115,9 +116,10 @@ Supaya APK hasil GitHub Actions (lihat bagian 3 di bawah) juga punya Firebase ak
 - Aturan Firestore **tidak berubah** di tahap ini (koleksi `nota` dan `bukti` masuk aturan desa yang sama).
 
 ## Catatan penting
-- **Repo harus Publik** agar pengecekan update jalan tanpa token. Konsekuensi: file keystore
-  (`app/sekretaris-kkn.jks`, password di `app/build.gradle.kts`) ikut terlihat publik. Untuk aplikasi
-  pribadi ini risikonya kecil, tapi jangan pakai keystore ini untuk aplikasi lain.
+- **Repo harus Publik** agar pengecekan update jalan tanpa token. Keystore **tidak** ikut di git:
+  salin `app/keystore.properties.example` → `app/keystore.properties`, taruh `app/sekretaris-kkn.jks`
+  di mesin lokal. Untuk GitHub Actions, isi Secrets `RELEASE_KEYSTORE_BASE64` (base64 file `.jks`) dan
+  `RELEASE_STORE_PASSWORD` (opsional `RELEASE_KEY_ALIAS`, default `sekretaris`).
 - **Jangan hapus/ganti keystore.** Android hanya mau meng-update jika tanda tangan APK sama.
 - Pertama kali memasang update, Android meminta izin "Pasang aplikasi tidak dikenal" - izinkan, lalu buka ulang app.
 - Backup data: salin HP secara berkala atau tunggu fitur Google Drive/Telegram (ditunda).

@@ -36,6 +36,24 @@ jobs:
             echo "::warning::google-services.json belum ada"
           fi
 
+      - name: Siapkan keystore rilis
+        env:
+          KS: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          KSP: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KAL: ${{ secrets.RELEASE_KEY_ALIAS }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$KSP" ]; then
+            echo "::error::Set GitHub Secrets RELEASE_KEYSTORE_BASE64 + RELEASE_STORE_PASSWORD (lihat README)"
+            exit 1
+          fi
+          echo "$KS" | base64 -d > app/sekretaris-kkn.jks
+          {
+            echo "RELEASE_STORE_FILE=sekretaris-kkn.jks"
+            echo "RELEASE_STORE_PASSWORD=$KSP"
+            echo "RELEASE_KEY_ALIAS=${KAL:-sekretaris}"
+            echo "RELEASE_KEY_PASSWORD=$KSP"
+          } > app/keystore.properties
+
       - name: Tentukan versi
         id: ver
         run: |

@@ -20,13 +20,11 @@ local.properties
 # (untuk CI) lewat GitHub Secret GOOGLE_SERVICES_JSON (lihat workflow).
 app/google-services.json
 
-# Keystore: jangan commit keystore produksi sungguhan.
-# app/sekretaris-kkn.jks saat ini TETAP ditrack (lihat catatan di
-# build.gradle.kts) karena dipakai GitHub Actions untuk build rilis
-# dengan tanda tangan yang konsisten antar build. Jika nanti keystore
-# dipindah ke GitHub Secrets, hapus baris pengecualian di bawah ini.
-!app/sekretaris-kkn.jks
+# Signing rilis — simpan lokal / GitHub Secrets, jangan commit.
+*.jks
+app/keystore.properties
 app/google-services.json
+HANDOFF.md
 desktop/node_modules/
 desktop/dist/
 desktop/app/

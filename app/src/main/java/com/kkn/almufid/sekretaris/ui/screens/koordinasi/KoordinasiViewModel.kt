@@ -47,7 +47,6 @@ class KoordinasiViewModel(
     init {
         val uid = auth.uidSaatIni
         if (uid != null) viewModelScope.launch {
-            // MODE DEMO: semua anggota boleh membuat pengumuman, polling, tugas, dan kas (sesuai aturan Firestore demo).
             _admin.value = MODE_DEMO || auth.apakahAdmin(uid)
             auth.ambilProfil(uid)?.let { namaSaya = it.namaLengkap }
             if (_admin.value) {
@@ -117,5 +116,5 @@ class KoordinasiViewModel(
     }
 }
 
-/** Ubah ke false (dan kembalikan aturan Firestore) saat aplikasi dipakai sungguhan. */
-const val MODE_DEMO = true
+/** Hanya untuk demo internal; produksi memakai dokumen `admins/{uid}` di Firestore. */
+const val MODE_DEMO = false
